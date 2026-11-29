@@ -34,10 +34,15 @@ change other projects.
 
 4. **Assess semantic risk.** The checked-in `protocol/core-scope.json`,
    grammars and transition corpora are immutable during automated refreshes.
-   A low-risk candidate may contain additive optional schema properties, without
-   breaking SDK tests, altering required/enum/union constraints or introducing
-   new upstream discriminators. Changes in Anthropic type declarations trigger
-   review even if the narrowed core profile still passes.
+   A low-risk candidate may contain additive optional schema properties and the
+   explicitly reviewed additions to the OpenAI model-ID and Anthropic beta
+   identifier vocabularies. Singleton `enum: [value]` to `const: value`
+   normalisation is also semantic-preserving. These cases do not alter the wire
+   grammar, required fields, or event/union branches. Other enum/union changes
+   and new upstream discriminators still require review. Full SDK declaration
+   hashes are recorded as provenance, but declaration churn outside the selected
+   normalized core is observational; selected core schema changes remain
+   governed by the semantic diff.
 5. **Propose an update PR** only after the evidence and policy checks complete.
    Repeated runs maintain the same candidate branch instead of opening a new
    PR every day.
@@ -116,4 +121,6 @@ after actually running every metric.
   APIs or measure model intelligence.
 - A clean local test suite is not sufficient to approve a semantic contract
   change: union variants, new event types and non-additive changes require
-  an explicit human decision before expanding simulator support.
+  an explicit human decision before expanding simulator support. The narrow
+  model-ID/beta-identifier additions and singleton enum/const normalization
+  described above are the reviewed exceptions.

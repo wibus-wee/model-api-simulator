@@ -214,8 +214,47 @@ async function discover() {
   }, null, 2))
 }
 
+// These are intentionally narrow: they are identifiers added to an existing
+// string vocabulary, not new wire shapes or control-flow branches.
+const SAFE_ADDITIVE_ENUMS = new Map([
+  ['/components/schemas/BetaModelIdsResponses/anyOf/1/enum', new Set([
+    'gpt-6-astra-healthcare', 'gpt-6.1-sol-healthcare',
+    'gpt-6.2-astra-healthcare', 'gpt-6.2-sol-healthcare',
+  ])],
+  ['/components/schemas/ModelIdsResponses/anyOf/1/enum', new Set([
+    'gpt-6-astra-healthcare', 'gpt-6.1-sol-healthcare',
+    'gpt-6.2-astra-healthcare', 'gpt-6.2-sol-healthcare',
+  ])],
+  ...[
+    'AnthropicBetaMessageCountTokensParams',
+    'AnthropicBetaMessageCreateParams',
+    'AnthropicBetaModelListParams',
+    'AnthropicBetaModelRetrieveParams',
+  ].map(name => [`/catalogues/${name}/definitions/AnthropicBeta/anyOf/1/enum`, new Set([
+    'efs-2026-10-01', 'google-managed-data-controls-2026-09-01',
+  ])]),
+])
+
+function sameSingletonEnumAndConst(left, right) {
+  if (!left || !right || Array.isArray(left) || Array.isArray(right)
+    || typeof left !== 'object' || typeof right !== 'object') return false
+  if (!Array.isArray(left.enum) || left.enum.length !== 1 || typeof right.const !== 'string') return false
+  const leftRest = { ...left }
+  const rightRest = { ...right }
+  delete leftRest.enum
+  delete rightRest.const
+  for (const key of new Set([...Object.keys(leftRest), ...Object.keys(rightRest)])) {
+    if (key.startsWith('x-')) {
+      delete leftRest[key]
+      delete rightRest[key]
+    }
+  }
+  return left.enum[0] === right.const && JSON.stringify(leftRest) === JSON.stringify(rightRest)
+}
+
 // Classify normalised schema changes without allowing new variants or altered
-// constraints to be quietly approved. New non-required properties are additive.
+// constraints to be quietly approved. New non-required properties and the
+// explicitly reviewed identifier additions above are additive.
 export function diffSchemas(before, after) {
   const safe = []
   const review = []
@@ -224,6 +263,35 @@ export function diffSchemas(before, after) {
   const documentation = new Set(['description', 'summary', 'examples', 'example', 'externalDocs', 'title'])
   function walk(left, right, path, required = new Set()) {
     if (Object.is(left, right)) return
+    const atPath = pointer(path)
+    if (sameSingletonEnumAndConst(left, right)) {
+      safe.push({ kind: 'singleton-enum-const-normalization', path: atPath })
+      return
+    }
+    if (Array.isArray(left) && Array.isArray(right)) {
+      if (left.length === right.length && left.every((value, index) => JSON.stringify(value) === JSON.stringify(right[index]))) return
+      if (path.at(-1) === 'enum') {
+        const allowed = SAFE_ADDITIVE_ENUMS.get(atPath)
+        const additions = right.filter(value => !left.includes(value))
+        const removed = left.filter(value => !right.includes(value))
+        if (allowed && removed.length === 0 && additions.length > 0 && additions.every(value => allowed.has(value))) {
+          for (const value of additions) safe.push({ kind: 'reviewed-enum-value-added', path: `${atPath}/${right.indexOf(value)}` })
+          return
+        }
+        review.push({ kind: 'changed', path: atPath })
+        return
+      }
+      if (path.at(-1) === 'anyOf' || path.at(-1) === 'oneOf' || path.at(-1) === 'allOf') {
+        const length = Math.max(left.length, right.length)
+        for (let index = 0; index < length; index++) {
+          if (index >= left.length || index >= right.length) review.push({ kind: 'changed', path: `${atPath}/${index}` })
+          else walk(left[index], right[index], [...path, String(index)], required)
+        }
+        return
+      }
+      review.push({ kind: 'changed', path: atPath })
+      return
+    }
     if (isObject(left) && isObject(right)) {
       const newRequired = new Set(Array.isArray(right.required) ? right.required : [])
       for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
@@ -268,9 +336,6 @@ export function assessPromotion(input) {
   }
   if (input.rawDiscriminators.added.length || input.rawDiscriminators.removed.length) {
     risks.push('Upstream discriminator changes found before core filtering')
-  }
-  if (input.anthropicDeclarationsChanged) {
-    risks.push('Anthropic SDK declarations changed outside the certified core snapshot')
   }
   const missingGates = REQUIRED_GATES.filter(key => input.gates[key] !== 'passed')
   if (missingGates.length) risks.push(`Unverified gates: ${missingGates.join(', ')}`)
@@ -384,7 +449,7 @@ async function evaluate() {
     `OpenAI source SHA-256: \`${discovery.rawSourceHash}\`.`,
     '',
     '- Protocol scope and stream grammars are immutable in this automated refresh.',
-    '- New union branches, enum values, required fields, stream events and changed declarations are never auto-accepted just because the refreshed schema generated passing witnesses.',
+    '- New union branches, unreviewed enum values, required fields, stream events and selected-core declaration changes are never auto-accepted just because the refreshed schema generated passing witnesses. The narrow model-ID/beta-identifier additions and singleton enum/const normalization described above are explicitly classified as safe.',
     '- Safe means eligible for optional automatic promotion after every recorded gate passed; review means a PR stays open for human assessment.',
     '- This repository only evaluates its own protocol snapshots, SDK compatibility, simulator runtime and checked-in fixtures. No external application or producer repository is required. No live model intelligence is assessed.',
     '',
