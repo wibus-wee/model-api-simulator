@@ -67,6 +67,24 @@ describe('protocol evolution eligibility', () => {
     expect(diffSchemas(before, { ...after, required: ['id', 'diagnostic'] }).review.length).toBeGreaterThan(0)
     expect(diffSchemas(before, { ...before, properties: { id: { type: 'number' } } }).review).toHaveLength(1)
     expect(diffSchemas({ enum: ['one'] }, { enum: ['one', 'two'] }).review).toHaveLength(1)
+    expect(diffSchemas({ enum: ['one'], description: 'old' }, { enum: ['one'], description: 'new' }).review).toHaveLength(0)
+    expect(diffSchemas({ type: 'string', enum: ['one'], 'x-stainless-const': true }, { type: 'string', const: 'one' }).review).toHaveLength(0)
+    expect(diffSchemas({ anyOf: [{ type: 'string', description: 'old' }] }, { anyOf: [{ type: 'string', description: 'new' }] }).review).toHaveLength(0)
+    expect(diffSchemas({
+      components: { schemas: { ModelIdsResponses: { anyOf: [{ $ref: '#/shared' }, { enum: ['gpt-6.2-astra-law'] }] } } },
+    }, {
+      components: { schemas: { ModelIdsResponses: { anyOf: [{ $ref: '#/shared' }, { enum: ['gpt-6.2-astra-law', 'gpt-6-astra-healthcare'] }] } } },
+    }).review).toHaveLength(0)
+    expect(diffSchemas({
+      catalogues: { AnthropicBetaMessageCreateParams: { definitions: { AnthropicBeta: { anyOf: [{ type: 'string' }, { enum: ['old'] }] } } } },
+    }, {
+      catalogues: { AnthropicBetaMessageCreateParams: { definitions: { AnthropicBeta: { anyOf: [{ type: 'string' }, { enum: ['old', 'efs-2026-10-01'] }] } } } },
+    }).review).toHaveLength(0)
+    expect(diffSchemas({
+      components: { schemas: { ModelIdsResponses: { anyOf: [{ $ref: '#/shared' }, { enum: ['old'] }] } } },
+    }, {
+      components: { schemas: { ModelIdsResponses: { anyOf: [{ $ref: '#/shared' }, { enum: ['old', 'unreviewed'] }] } } },
+    }).review.length).toBeGreaterThan(0)
     expect(diffSchemas(before, { ...before, description: 'new docs' }).review).toHaveLength(0)
     expect(diffSchemas({ properties: { title: { type: 'string' } } }, { properties: { title: { type: 'number' } } }).review).toHaveLength(1)
   })
@@ -80,6 +98,7 @@ describe('protocol evolution eligibility', () => {
       gates: passing,
     }
     expect(assessPromotion(input).verdict).toBe('safe')
+    expect(assessPromotion({ ...input, anthropicDeclarationsChanged: true }).verdict).toBe('safe')
     expect(assessPromotion({ ...input, gates: { ...passing, 'simulator-tests': 'missing' } }).verdict).toBe('blocked')
     expect(assessPromotion({ ...input, rawDiscriminators: { added: ['response.new'], removed: [] } }).verdict).toBe('review')
     expect(assessPromotion({ ...input, schema: { safe: [], review: [{ path: '/required' }] } }).verdict).toBe('review')
