@@ -184,4 +184,139 @@ describe('scenario controller', () => {
     untrack()
     expect(() => controller.reset()).not.toThrow()
   })
+
+  it('consumes concurrent exchanges out of FIFO order when their lane races the conversation', () => {
+    const controller = new ScenarioController()
+    controller.enqueue({
+      provider: 'anthropic',
+      exchanges: [
+        {
+          label: 'conversation',
+          request: {
+            method: 'POST',
+            path: '/v1/messages',
+            bodyTextIncludes: 'user prompt',
+            bodyTextExcludes: 'title lane',
+          },
+          response: { kind: 'json', body: { lane: 'conversation' } },
+        },
+        {
+          label: 'title',
+          concurrent: true,
+          request: { method: 'POST', path: '/v1/messages', bodyTextIncludes: 'title lane' },
+          response: { kind: 'json', body: { lane: 'title' } },
+        },
+      ],
+    })
+
+    // The racing title request arrives before the scripted conversation turn.
+    const titleFirst = controller.take('anthropic', {
+      method: 'POST',
+      path: '/v1/messages',
+      headers: {},
+      body: { text: 'title lane request' },
+    })
+    expect((titleFirst.response as { body: unknown }).body).toEqual({ lane: 'title' })
+
+    const conversation = controller.take('anthropic', {
+      method: 'POST',
+      path: '/v1/messages',
+      headers: {},
+      body: { text: 'user prompt' },
+    })
+    expect((conversation.response as { body: unknown }).body).toEqual({ lane: 'conversation' })
+    expect(() => controller.assertExhausted()).not.toThrow()
+  })
+
+  it('keeps strict FIFO for exchanges without the concurrent flag', () => {
+    const controller = new ScenarioController()
+    controller.enqueue({
+      provider: 'anthropic',
+      exchanges: [
+        {
+          label: 'first-only',
+          request: { method: 'POST', path: '/v1/messages', bodyTextIncludes: 'first' },
+          response: { kind: 'json', body: {} },
+        },
+        {
+          label: 'second-but-not-concurrent',
+          request: { method: 'POST', path: '/v1/messages', bodyTextIncludes: 'second' },
+          response: { kind: 'json', body: {} },
+        },
+      ],
+    })
+    expect(() =>
+      controller.take('anthropic', {
+        method: 'POST',
+        path: '/v1/messages',
+        headers: {},
+        body: { text: 'second' },
+      })).toThrow(ScenarioMismatchError)
+  })
+
+  it('reports concurrent exchanges as claimable for nextMatches probe absorption', () => {
+    const controller = new ScenarioController()
+    controller.enqueue({
+      provider: 'anthropic',
+      exchanges: [
+        {
+          label: 'conversation',
+          request: { method: 'POST', path: '/v1/messages', bodyTextIncludes: 'user prompt' },
+          response: { kind: 'json', body: {} },
+        },
+        {
+          label: 'title',
+          concurrent: true,
+          request: { method: 'POST', path: '/v1/messages', bodyTextIncludes: 'title lane' },
+          response: { kind: 'json', body: {} },
+        },
+      ],
+    })
+    expect(controller.nextMatches('anthropic', {
+      method: 'POST',
+      path: '/v1/messages',
+      headers: {},
+      body: { text: 'title lane request' },
+    })).toBe(true)
+    expect(controller.nextMatches('anthropic', {
+      method: 'POST',
+      path: '/v1/messages',
+      headers: {},
+      body: { text: 'unrelated noise' },
+    })).toBe(false)
+  })
+
+  it('preserves enqueue order within the concurrent lane', () => {
+    const controller = new ScenarioController()
+    controller.enqueue({
+      provider: 'anthropic',
+      exchanges: [
+        {
+          label: 'conversation',
+          request: { method: 'POST', path: '/v1/messages', bodyTextIncludes: 'user prompt' },
+          response: { kind: 'json', body: { lane: 'conversation' } },
+        },
+        {
+          label: 'title-first',
+          concurrent: true,
+          request: { method: 'POST', path: '/v1/messages', bodyTextIncludes: 'title lane' },
+          response: { kind: 'json', body: { lane: 'first' } },
+        },
+        {
+          label: 'title-second',
+          concurrent: true,
+          request: { method: 'POST', path: '/v1/messages', bodyTextIncludes: 'title lane' },
+          response: { kind: 'json', body: { lane: 'second' } },
+        },
+      ],
+    })
+    const first = controller.take('anthropic', {
+      method: 'POST', path: '/v1/messages', headers: {}, body: { text: 'title lane' },
+    })
+    const second = controller.take('anthropic', {
+      method: 'POST', path: '/v1/messages', headers: {}, body: { text: 'title lane' },
+    })
+    expect((first.response as { body: unknown }).body).toEqual({ lane: 'first' })
+    expect((second.response as { body: unknown }).body).toEqual({ lane: 'second' })
+  })
 })
