@@ -63,6 +63,15 @@ export interface SimulatorExchange {
   readonly label: string
   readonly request: RequestMatch
   readonly expectedHeaders?: Readonly<Record<string, string>>
+  /**
+   * Model an agent lane that races the scripted conversation turn (for example
+   * the Claude Agent session-title query, which the SDK drives on a parallel
+   * child process). Concurrent exchanges may be consumed out of FIFO order as
+   * soon as their request shape matches; exchanges without this flag keep the
+   * strict FIFO semantics. The ordering between two concurrent exchanges is
+   * still FIFO within the concurrent lane.
+   */
+  readonly concurrent?: boolean
   readonly resourceEffect?: OpenAiResourceEffect
   readonly response:
     | {

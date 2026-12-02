@@ -162,31 +162,22 @@ export class ScenarioController implements SimulatorController {
   }
 
   /**
-   * Peek whether the next enqueued exchange would accept this request.
-   * Used by autoRespond to absorb probe noise without consuming conversation turns.
+   * Peek whether any consumable exchange — the FIFO head or a concurrent one —
+   * would accept this request. Used by autoRespond to absorb probe noise
+   * without consuming conversation turns.
    */
   nextMatches(
     provider: SimulatorScenario['provider'],
     request: Omit<ObservedRequest, 'index'>,
   ): boolean {
-    const queued = this.#exchanges[0]
-    if (!queued || queued.provider !== provider) {
-      return false
-    }
     const provisional: ObservedRequest = {
       ...request,
       query: request.query ?? {},
       index: this.#requests.length,
     }
-    if (matches(provisional, queued.exchange.request)) {
-      return false
-    }
-    for (const [name, expected] of Object.entries(queued.exchange.expectedHeaders ?? {})) {
-      if (provisional.headers[name.toLowerCase()] !== expected) {
-        return false
-      }
-    }
-    return true
+    return this.#exchanges.some(queued =>
+      queued.provider === provider && fullyMatches(queued.exchange, provisional),
+    )
   }
 
   take(
@@ -199,36 +190,41 @@ export class ScenarioController implements SimulatorController {
     if (!queued) {
       throw new UnexpectedRequestError(observed.index, observed.method, observed.path)
     }
+    if (queued.provider === provider && fullyMatches(queued.exchange, observed)) {
+      this.#exchanges.shift()
+      return queued.exchange
+    }
+
+    // The FIFO head did not accept this request. Before failing it, look for a
+    // concurrent exchange further down the queue whose lane runs in parallel
+    // with the scripted conversation (e.g. a session-title query fired by a
+    // racing SDK child process). Concurrent lanes are consumed in enqueue order
+    // among themselves.
+    const concurrentIndex = this.#exchanges.findIndex((candidate, index) =>
+      index > 0
+      && candidate.provider === provider
+      && candidate.exchange.concurrent === true
+      && fullyMatches(candidate.exchange, observed),
+    )
+    if (concurrentIndex >= 0) {
+      const [claimed] = this.#exchanges.splice(concurrentIndex, 1)
+      return claimed!.exchange
+    }
+
     const mismatch = queued.provider === provider
-      ? matches(observed, queued.exchange.request)
+      ? mismatchDetail(queued.exchange, observed)
       : {
           path: '/provider',
           expected: queued.provider,
           actual: provider,
         }
-    if (mismatch) {
-      throw new ScenarioMismatchError(
-        observed.index,
-        queued.exchange.label,
-        mismatch.path,
-        mismatch.expected,
-        mismatch.actual,
-      )
-    }
-    for (const [name, expected] of Object.entries(queued.exchange.expectedHeaders ?? {})) {
-      const actual = observed.headers[name.toLowerCase()]
-      if (actual !== expected) {
-        throw new ScenarioMismatchError(
-          observed.index,
-          queued.exchange.label,
-          `/headers/${escapePointer(name.toLowerCase())}`,
-          JSON.stringify(expected),
-          JSON.stringify(actual),
-        )
-      }
-    }
-    this.#exchanges.shift()
-    return queued.exchange
+    throw new ScenarioMismatchError(
+      observed.index,
+      queued.exchange.label,
+      mismatch.path,
+      mismatch.expected,
+      mismatch.actual,
+    )
   }
 
   waitAtGate(name: string, signal?: AbortSignal): Promise<void> {
@@ -307,6 +303,36 @@ interface Mismatch {
   readonly path: string
   readonly expected: string
   readonly actual: string
+}
+
+function mismatchDetail(exchange: SimulatorExchange, observed: ObservedRequest): Mismatch {
+  const requestMismatch = matches(observed, exchange.request)
+  if (requestMismatch) { return requestMismatch }
+  for (const [name, expected] of Object.entries(exchange.expectedHeaders ?? {})) {
+    const actual = observed.headers[name.toLowerCase()]
+    if (actual !== expected) {
+      return {
+        path: `/headers/${escapePointer(name.toLowerCase())}`,
+        expected: JSON.stringify(expected),
+        actual: JSON.stringify(actual),
+      }
+    }
+  }
+  // Unreachable when called from `take`, which only reports a mismatch after
+  // `fullyMatches` failed; kept total for type safety.
+  return { path: '/unknown', expected: 'no match', actual: 'no mismatch found' }
+}
+
+function fullyMatches(exchange: SimulatorExchange, observed: ObservedRequest): boolean {
+  if (matches(observed, exchange.request)) {
+    return false
+  }
+  for (const [name, expected] of Object.entries(exchange.expectedHeaders ?? {})) {
+    if (observed.headers[name.toLowerCase()] !== expected) {
+      return false
+    }
+  }
+  return true
 }
 
 function matches(request: ObservedRequest, match: RequestMatch): Mismatch | undefined {
