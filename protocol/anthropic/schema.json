@@ -674,9 +674,7 @@
                 "claude-haiku-4-5",
                 "claude-haiku-4-5-20251001",
                 "claude-opus-4-5",
-                "claude-opus-4-5-20251101",
-                "claude-sonnet-4-5",
-                "claude-sonnet-4-5-20250929"
+                "claude-opus-4-5-20251101"
               ],
               "type": "string"
             }
@@ -755,6 +753,7 @@
                 "ce-claude-code-managed-settings-2026-10-06",
                 "efs-2026-10-01",
                 "google-managed-data-controls-2026-09-01",
+                "platform-efs-attestation-2026-11-05",
                 "user-profiles-billing-2026-10-01"
               ],
               "type": "string"
@@ -1407,7 +1406,7 @@
               "description": "Body param: Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)\n\nA schema to specify Claude's output format in responses. This parameter will be removed in a future release."
             },
             "speed": {
-              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
+              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header when `speed` is `\"fast\"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
               "enum": [
                 "standard",
                 "fast",
@@ -1492,9 +1491,7 @@
                 "claude-haiku-4-5",
                 "claude-haiku-4-5-20251001",
                 "claude-opus-4-5",
-                "claude-opus-4-5-20251101",
-                "claude-sonnet-4-5",
-                "claude-sonnet-4-5-20250929"
+                "claude-opus-4-5-20251101"
               ],
               "type": "string"
             }
@@ -1573,6 +1570,7 @@
                 "ce-claude-code-managed-settings-2026-10-06",
                 "efs-2026-10-01",
                 "google-managed-data-controls-2026-09-01",
+                "platform-efs-attestation-2026-11-05",
                 "user-profiles-billing-2026-10-01"
               ],
               "type": "string"
@@ -2441,7 +2439,7 @@
               ]
             },
             "max_tokens": {
-              "description": "Body param: The maximum number of tokens to generate before stopping.\n\nNote that our models may stop _before_ reaching this maximum. This parameter only specifies the absolute maximum number of tokens to generate.\n\nSet to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pre-warming-the-cache) without generating a response.\n\nDifferent models have different maximum values for this parameter. See [models](https://platform.claude.com/docs/en/about-claude/models/overview) for details.",
+              "description": "Body param: The maximum number of tokens to generate before stopping.\n\nNote that our models may stop _before_ reaching this maximum. The limit applies to each call to the requested model. A request that uses server tools can call the model more than once, so `usage.output_tokens` can exceed `max_tokens`.\n\nSet to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pre-warming-the-cache) without generating a response.\n\nDifferent models have different maximum values for this parameter. See [models](https://platform.claude.com/docs/en/about-claude/models/overview) for details.",
               "type": "number"
             },
             "mcp_servers": {
@@ -2487,7 +2485,7 @@
               "type": "string"
             },
             "speed": {
-              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
+              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header when `speed` is `\"fast\"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
               "enum": [
                 "standard",
                 "fast",
@@ -2669,7 +2667,7 @@
               ]
             },
             "max_tokens": {
-              "description": "Body param: The maximum number of tokens to generate before stopping.\n\nNote that our models may stop _before_ reaching this maximum. This parameter only specifies the absolute maximum number of tokens to generate.\n\nSet to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pre-warming-the-cache) without generating a response.\n\nDifferent models have different maximum values for this parameter. See [models](https://platform.claude.com/docs/en/about-claude/models/overview) for details.",
+              "description": "Body param: The maximum number of tokens to generate before stopping.\n\nNote that our models may stop _before_ reaching this maximum. The limit applies to each call to the requested model. A request that uses server tools can call the model more than once, so `usage.output_tokens` can exceed `max_tokens`.\n\nSet to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pre-warming-the-cache) without generating a response.\n\nDifferent models have different maximum values for this parameter. See [models](https://platform.claude.com/docs/en/about-claude/models/overview) for details.",
               "type": "number"
             },
             "mcp_servers": {
@@ -2715,7 +2713,7 @@
               "type": "string"
             },
             "speed": {
-              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
+              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header when `speed` is `\"fast\"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
               "enum": [
                 "standard",
                 "fast",
@@ -2821,9 +2819,7 @@
                 "claude-haiku-4-5",
                 "claude-haiku-4-5-20251001",
                 "claude-opus-4-5",
-                "claude-opus-4-5-20251101",
-                "claude-sonnet-4-5",
-                "claude-sonnet-4-5-20250929"
+                "claude-opus-4-5-20251101"
               ],
               "type": "string"
             }
@@ -3351,6 +3347,7 @@
                 "ce-claude-code-managed-settings-2026-10-06",
                 "efs-2026-10-01",
                 "google-managed-data-controls-2026-09-01",
+                "platform-efs-attestation-2026-11-05",
                 "user-profiles-billing-2026-10-01"
               ],
               "type": "string"
@@ -3472,6 +3469,7 @@
                 "ce-claude-code-managed-settings-2026-10-06",
                 "efs-2026-10-01",
                 "google-managed-data-controls-2026-09-01",
+                "platform-efs-attestation-2026-11-05",
                 "user-profiles-billing-2026-10-01"
               ],
               "type": "string"
@@ -4572,9 +4570,7 @@
                 "claude-haiku-4-5",
                 "claude-haiku-4-5-20251001",
                 "claude-opus-4-5",
-                "claude-opus-4-5-20251101",
-                "claude-sonnet-4-5",
-                "claude-sonnet-4-5-20250929"
+                "claude-opus-4-5-20251101"
               ],
               "type": "string"
             }
@@ -5079,9 +5075,7 @@
                 "claude-haiku-4-5",
                 "claude-haiku-4-5-20251001",
                 "claude-opus-4-5",
-                "claude-opus-4-5-20251101",
-                "claude-sonnet-4-5",
-                "claude-sonnet-4-5-20250929"
+                "claude-opus-4-5-20251101"
               ],
               "type": "string"
             }
@@ -5447,7 +5441,7 @@
               "description": "Body param: Configuration options for the model's output, such as the output format."
             },
             "speed": {
-              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
+              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header when `speed` is `\"fast\"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
               "enum": [
                 "standard",
                 "fast",
@@ -5548,9 +5542,7 @@
                 "claude-haiku-4-5",
                 "claude-haiku-4-5-20251001",
                 "claude-opus-4-5",
-                "claude-opus-4-5-20251101",
-                "claude-sonnet-4-5",
-                "claude-sonnet-4-5-20250929"
+                "claude-opus-4-5-20251101"
               ],
               "type": "string"
             }
@@ -6094,7 +6086,7 @@
               ]
             },
             "max_tokens": {
-              "description": "Body param: The maximum number of tokens to generate before stopping.\n\nNote that our models may stop _before_ reaching this maximum. This parameter only specifies the absolute maximum number of tokens to generate.\n\nSet to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pre-warming-the-cache) without generating a response.\n\nDifferent models have different maximum values for this parameter. See [models](https://platform.claude.com/docs/en/about-claude/models/overview) for details.",
+              "description": "Body param: The maximum number of tokens to generate before stopping.\n\nNote that our models may stop _before_ reaching this maximum. The limit applies to each call to the requested model. A request that uses server tools can call the model more than once, so `usage.output_tokens` can exceed `max_tokens`.\n\nSet to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pre-warming-the-cache) without generating a response.\n\nDifferent models have different maximum values for this parameter. See [models](https://platform.claude.com/docs/en/about-claude/models/overview) for details.",
               "type": "number"
             },
             "messages": {
@@ -6125,7 +6117,7 @@
               "type": "string"
             },
             "speed": {
-              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
+              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header when `speed` is `\"fast\"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
               "enum": [
                 "standard",
                 "fast",
@@ -6234,7 +6226,7 @@
               ]
             },
             "max_tokens": {
-              "description": "Body param: The maximum number of tokens to generate before stopping.\n\nNote that our models may stop _before_ reaching this maximum. This parameter only specifies the absolute maximum number of tokens to generate.\n\nSet to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pre-warming-the-cache) without generating a response.\n\nDifferent models have different maximum values for this parameter. See [models](https://platform.claude.com/docs/en/about-claude/models/overview) for details.",
+              "description": "Body param: The maximum number of tokens to generate before stopping.\n\nNote that our models may stop _before_ reaching this maximum. The limit applies to each call to the requested model. A request that uses server tools can call the model more than once, so `usage.output_tokens` can exceed `max_tokens`.\n\nSet to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#pre-warming-the-cache) without generating a response.\n\nDifferent models have different maximum values for this parameter. See [models](https://platform.claude.com/docs/en/about-claude/models/overview) for details.",
               "type": "number"
             },
             "messages": {
@@ -6265,7 +6257,7 @@
               "type": "string"
             },
             "speed": {
-              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
+              "description": "Body param: The inference speed mode for this request. `\"fast\"` enables high output-tokens-per-second inference.\n\nSome models require the `fast-mode-2026-02-01` beta header when `speed` is `\"fast\"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) for which models.",
               "enum": [
                 "standard",
                 "fast",
@@ -6386,9 +6378,7 @@
                 "claude-haiku-4-5",
                 "claude-haiku-4-5-20251001",
                 "claude-opus-4-5",
-                "claude-opus-4-5-20251101",
-                "claude-sonnet-4-5",
-                "claude-sonnet-4-5-20250929"
+                "claude-opus-4-5-20251101"
               ],
               "type": "string"
             }
@@ -7569,9 +7559,7 @@
                 "claude-haiku-4-5",
                 "claude-haiku-4-5-20251001",
                 "claude-opus-4-5",
-                "claude-opus-4-5-20251101",
-                "claude-sonnet-4-5",
-                "claude-sonnet-4-5-20250929"
+                "claude-opus-4-5-20251101"
               ],
               "type": "string"
             }

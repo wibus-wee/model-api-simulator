@@ -3,7 +3,7 @@
   "declarations": [
     {
       "path": "resources/messages/messages.d.ts",
-      "sha256": "fb54c87c21f814847baa510cfe1b065a0ecd3d2304386f17f10e58cebaf13e63"
+      "sha256": "76bdbfda0014fdd58d41b08bc88cc77e31b7f6d082bd681f7352084a3ab40794"
     },
     {
       "path": "resources/models.d.ts",
@@ -11,25 +11,25 @@
     },
     {
       "path": "resources/shared.d.ts",
-      "sha256": "ea5218430b57bd62a33f1cb6cc2ede457d945497c20e05ca2e33761f46c5c6ee"
+      "sha256": "afb858f81b190ebcf333992dc7341816eb4dcf4178e602b92a4e6aecd540d8fe"
     },
     {
       "path": "resources/beta/messages/messages.d.ts",
-      "sha256": "ae589ebb44f2d75c3e17456c076394e2258b9c0f36ab5da2356d5d370f08113e"
+      "sha256": "750c51b738bd2211c95221eca07f30e4dd53a75440d3f7e87204ebd5276344bd"
     },
     {
       "path": "resources/beta/models.d.ts",
       "sha256": "49a84132efff6255f14074af9dbe35e999992d0887142131b692ce9b46313f67"
     }
   ],
-  "generatedAt": "2026-11-28T12:21:09.837Z",
+  "generatedAt": "2026-12-08T15:04:46.950Z",
   "grammarSha256": "ebdd034edaee848ac357124935db45a1c87c4473b41de1ab0f223c265c2dfea5",
   "owner": "@cradle/model-api-simulator",
-  "packageIntegrity": "sha512-nADYXUd5fn9Zgw2nHi1iKyt/kb1UUt1cN3RbdxEI6XjTDTxbx4LLG4GnMrxWyS9GgXQllFOyAKSiFM3joDNK9A==",
+  "packageIntegrity": "sha512-cnCZvaAgQy/Z4TPemno9sLqdt0MN9BEdEUx53ULrerYNpqtIWjGe+32f772zL+hJryxV18T4eK8MFXHc5qqNeQ==",
   "provider": "anthropic",
   "refreshCommand": "pnpm protocol:refresh:anthropic",
-  "schemaSha256": "68df34c260e2bdd5be4e5503fa53114dc989bcf6055947d14f19be65097979a2",
-  "sdkVersion": "1.14.0",
+  "schemaSha256": "bed836891487d87dfe1421bef802977cdb5daed0d0df333b11d7fb04fdae7828",
+  "sdkVersion": "1.18.0",
   "selectedTypes": [
     "AnthropicMessageCreateParams",
     "AnthropicMessageCountTokensParams",

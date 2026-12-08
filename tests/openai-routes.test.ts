@@ -71,6 +71,7 @@ describe('openAI routes', () => {
         response: {
           id: 'cmp_1',
           object: 'response.compaction',
+          safety_identifier: null,
           output: [],
           created_at: 1,
           usage: {
