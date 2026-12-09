@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -87,6 +89,11 @@ describe('protocol evolution eligibility', () => {
     }).review.length).toBeGreaterThan(0)
     expect(diffSchemas(before, { ...before, description: 'new docs' }).review).toHaveLength(0)
     expect(diffSchemas({ properties: { title: { type: 'string' } } }, { properties: { title: { type: 'number' } } }).review).toHaveLength(1)
+  })
+
+  it('commits supply-chain policy updates required by refreshed SDKs', async () => {
+    const workflow = await readFile(new URL('../.github/workflows/protocol-evolution.yml', import.meta.url), 'utf8')
+    expect(workflow).toMatch(/add-paths: \|\n\s+package\.json\n\s+pnpm-lock\.yaml\n\s+pnpm-workspace\.yaml\n\s+protocol\/\*\*/)
   })
 
   it('never mistakes self-generated fixtures for independent certification', () => {

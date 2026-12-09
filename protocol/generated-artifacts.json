@@ -1,9 +1,9 @@
 {
   "files": {
     "anthropic-schemas.ts": "a33e3e4190c4c712f5cb45de1101a29a618e8ba70ac46166bf2bcd81c496b091",
-    "corpus-manifest.json": "8825273d14899051078e06faf9ff90d5a4e722c2f6915e7e6c6068e83d7eca3e",
+    "corpus-manifest.json": "48b920a60ba794bf3c703cfcdee0884f07c81f9c8f55042fbcd71f43ebc4d3f7",
     "openai-schemas.ts": "44f9398e91c7fd40c897e10e34d538df82a7c4c38c0987645c7b7c9a3081eb58",
-    "protocol-coverage.json": "d20e60f38537ab6f942019ffad4608586277cbcca2a83e1875895c71d830cb4c"
+    "protocol-coverage.json": "724df56e82ad9920b398e624530e37f2fb0475f59e77b325a7aad024ccce0c8b"
   },
-  "inputFingerprint": "e4220cc44fc6c8c83741891d31f8a7f68636a73339f98579169642cb4625b7f0"
+  "inputFingerprint": "ee8cf943adc692ba9899d26b269275618ad8365951ed51f481c66bb0ec5bbb19"
 }

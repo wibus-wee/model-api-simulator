@@ -643,6 +643,9 @@
               "service_tier": {
                 "$ref": "#/components/schemas/BetaServiceTierResponses"
               },
+              "storage_routing": {
+                "$ref": "#/components/schemas/Betastorage_routing"
+              },
               "store": {
                 "anyOf": [
                   {
@@ -1327,7 +1330,7 @@
         "properties": {
           "context_compression": {
             "$ref": "#/components/schemas/BetaImageContextCompression",
-            "description": "Controls image context optimization. Defaults to `auto`, which uses the model, transport, and input to select a policy. Use `enabled` to require compression support or `disabled` to turn it off."
+            "description": "Controls image context compression. The default, `auto`, depends on the model, transport, and input. WebSocket and HTTP requests can represent the same tool images differently, reducing prompt cache reuse. When replaying history with the same model, pass the `enabled` or `disabled` value from the earlier response's `image.context_compression` field, if present. Models that don't support compression reject `enabled`."
           }
         },
         "required": [],
@@ -2585,7 +2588,7 @@
       "BetaPrompt": {
         "anyOf": [
           {
-            "description": "Reference to a prompt template and its variables.\n[Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).\n",
+            "description": "Reference to a prompt template and its variables.\n\nThis field is deprecated in favor of\n[prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).\nOpenAI scheduled the shutdown of saved prompts for November 30, 2026.\n",
             "properties": {
               "id": {
                 "description": "The unique identifier of the prompt template to use.",
@@ -4076,7 +4079,8 @@
             ]
           },
           "prompt": {
-            "$ref": "#/components/schemas/BetaPrompt"
+            "$ref": "#/components/schemas/BetaPrompt",
+            "deprecated": true
           },
           "text": {
             "$ref": "#/components/schemas/BetaResponseTextParam"
@@ -4883,6 +4887,38 @@
             "type": "null"
           }
         ]
+      },
+      "Betastorage_routing": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/BetaStorageRoutingParam",
+            "description": "Routing for customer-hosted PSP storage."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "BetaStorageRoutingParam": {
+        "additionalProperties": false,
+        "description": "Routing for customer-hosted PSP storage.",
+        "properties": {
+          "routing_key": {
+            "anyOf": [
+              {
+                "description": "Customer-provided routing key for PSP storage.",
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [],
+        "type": "object"
       },
       "BetaSummaryTextContent": {
         "description": "A summary text from the model.",
@@ -6307,6 +6343,7 @@
         "required": [
           "id",
           "object",
+          "safety_identifier",
           "output",
           "created_at",
           "usage"
@@ -7315,6 +7352,9 @@
               "service_tier": {
                 "$ref": "#/components/schemas/ServiceTierResponses"
               },
+              "storage_routing": {
+                "$ref": "#/components/schemas/storage_routing"
+              },
               "store": {
                 "anyOf": [
                   {
@@ -8039,7 +8079,7 @@
         "properties": {
           "context_compression": {
             "$ref": "#/components/schemas/ImageContextCompression",
-            "description": "Controls image context optimization. Defaults to `auto`, which uses the model, transport, and input to select a policy. Use `enabled` to require compression support or `disabled` to turn it off."
+            "description": "Controls image context compression. The default, `auto`, depends on the model, transport, and input. WebSocket and HTTP requests can represent the same tool images differently, reducing prompt cache reuse. When replaying history with the same model, pass the `enabled` or `disabled` value from the earlier response's `image.context_compression` field, if present. Models that don't support compression reject `enabled`."
           }
         },
         "required": [],
@@ -9546,7 +9586,7 @@
       "Prompt": {
         "anyOf": [
           {
-            "description": "Reference to a prompt template and its variables.\n[Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).\n",
+            "description": "Reference to a prompt template and its variables.\n\nThis field is deprecated in favor of\n[prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).\nOpenAI scheduled the shutdown of saved prompts for November 30, 2026.\n",
             "properties": {
               "id": {
                 "description": "The unique identifier of the prompt template to use.",
@@ -11028,7 +11068,8 @@
             ]
           },
           "prompt": {
-            "$ref": "#/components/schemas/Prompt"
+            "$ref": "#/components/schemas/Prompt",
+            "deprecated": true
           },
           "text": {
             "$ref": "#/components/schemas/ResponseTextParam"
@@ -11768,6 +11809,38 @@
           }
         ]
       },
+      "storage_routing": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/StorageRoutingParam",
+            "description": "Routing for customer-hosted PSP storage."
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "StorageRoutingParam": {
+        "additionalProperties": false,
+        "description": "Routing for customer-hosted PSP storage.",
+        "properties": {
+          "routing_key": {
+            "anyOf": [
+              {
+                "description": "Customer-provided routing key for PSP storage.",
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
       "SummaryTextContent": {
         "description": "A summary text from the model.",
         "properties": {
@@ -11872,8 +11945,24 @@
         "type": "object",
         "x-openai-structured-output": "json_schema_default_strict"
       },
+      "TokenCountAccessProgramsParam": {
+        "additionalProperties": false,
+        "description": "Access-program settings to use when counting input tokens.",
+        "properties": {
+          "cyber": {
+            "$ref": "#/components/schemas/CyberAccessProgramEnum",
+            "description": "The Cyber mode to use when counting input tokens. Use the same mode as your generation request. Supported values are `standard`, `daybreak_blue`, and `daybreak_red`. If omitted, counting uses Standard and does not automatically select a Daybreak mode from the model or workspace access. Selecting a mode for counting does not authorize generation or grant access to that mode. A generation request independently applies its model and access requirements."
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
       "TokenCountsBody": {
         "properties": {
+          "access_programs": {
+            "$ref": "#/components/schemas/TokenCountAccessProgramsParam",
+            "description": "Access-program settings to use when counting input tokens."
+          },
           "conversation": {
             "anyOf": [
               {
@@ -12657,12 +12746,9 @@
                       "type": "string"
                     },
                     "object": {
+                      "const": "response.deleted",
                       "default": "response.deleted",
-                      "enum": [
-                        "response.deleted"
-                      ],
-                      "type": "string",
-                      "x-stainless-const": true
+                      "type": "string"
                     }
                   },
                   "required": [

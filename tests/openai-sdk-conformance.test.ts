@@ -142,6 +142,7 @@ describe('openAI official SDK conformance', () => {
             body: {
               id: 'cmp_1',
               object: 'response.compaction',
+              safety_identifier: null,
               created_at: 1,
               output: [],
               usage: responseFixture.usage,

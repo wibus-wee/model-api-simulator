@@ -208,6 +208,7 @@ jobs:
           add-paths: |
             package.json
             pnpm-lock.yaml
+            pnpm-workspace.yaml
             protocol/**
 
       - name: Promote safe candidate after GitHub PR checks (opt in)
