@@ -2,15 +2,15 @@
   "chatGrammarSha256": "7daaa5528a6899b9859d7104c6a20541c92c48ef2210d3e8613938dae3d5f2be",
   "chatTransitionCorpusSha256": "cb8bd61a569c9ba0f0188dd770f8b1beb1fa5e33e7ee222699cc50b15ad172e7",
   "coreScopeSha256": "770fafed6305715dae6907509506ea976e1897a5dbd282b1500d399fbe6c5893",
-  "generatedAt": "2026-12-08T15:04:50.907Z",
+  "generatedAt": "2026-12-09T03:49:36.502Z",
   "grammarSha256": "7377c56bc4c2fde95709e1c2e33388635a53f0b573d4838b88673f7d578ab6b8",
   "normalizedSha256": "2d2139793048572daf6b896072ad3c1a638aacbc31de0065844da1a9d0e5ebaa",
   "openapiVersion": "3.1.0",
   "owner": "@cradle/model-api-simulator",
   "provider": "openai",
-  "refreshCommand": "pnpm protocol:refresh:openai --ref 21ddab3541fd0a25dd49fc24e5de99d58e98bccc",
-  "sourceSha256": "016dc317c4969ac06def5747ee957659f6eb2d09f195589e40f0c4f1e6470d0b",
-  "sourceUrl": "https://raw.githubusercontent.com/openai/openai-openapi/21ddab3541fd0a25dd49fc24e5de99d58e98bccc/openapi.json",
+  "refreshCommand": "pnpm protocol:refresh:openai --ref 05379f5cbe83431fea1321e587f3e37b40ca9d2d",
+  "sourceSha256": "412df57ffcb92708a844746a10dd29b6350abde2e02c4bdb5c369a5388eb3ef3",
+  "sourceUrl": "https://raw.githubusercontent.com/openai/openai-openapi/05379f5cbe83431fea1321e587f3e37b40ca9d2d/openapi.json",
   "transitionCorpusSha256": "f9870f8df376b067a252f1399660c807b7a0e08608a562ade12610919548e8cf",
-  "upstreamRef": "21ddab3541fd0a25dd49fc24e5de99d58e98bccc"
+  "upstreamRef": "05379f5cbe83431fea1321e587f3e37b40ca9d2d"
 }
